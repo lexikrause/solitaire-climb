@@ -6,6 +6,7 @@ PKG=com.lexikrause.solitaireclimb
 adb() { timeout 420 "$(type -P adb)" "$@"; }  # a dead emulator must not hang the job
 alive() { timeout 30 "$(type -P adb)" shell true >/dev/null 2>&1; }
 fail() {
+  [ -f "monkey-${seed:-}.log" ] && { echo "Last things Monkey did:"; grep -vE "^ +//" "monkey-$seed.log" | tail -60; }
   alive || { echo "::error title=device test::the emulator died ($1); not an app result"; exit 1; }
   echo "::error title=device test::$1"
   # Android's own record of why the app's process ended.
@@ -24,6 +25,8 @@ shot() {
 
 adb install -r app/build/outputs/apk/debug/app-debug.apk || fail "install failed"
 sleep 30 # let a freshly booted emulator settle
+# Keep Monkey's swipes off the status bar, whose quick settings can power the device off.
+adb shell cmd statusbar send-disable-flag statusbar-expansion quick-settings
 adb logcat -G 16M
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity || fail "app did not start"
