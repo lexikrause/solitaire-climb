@@ -59,6 +59,13 @@ test('three wins open each table, up to five', () => {
   assert.deepEqual([0, 2, 3, 6, 12, 99].map(K.unlockedCount), [1, 1, 2, 3, 5, 5]);
 });
 
+test('a packed game unpacks to the same game', () => {
+  let g = K.deal(3, K.seeded(4));
+  for (let i = 0; i < 5; i++) g = K.drawStock(g);
+  assert.deepEqual(K.unpack(K.pack(g)), g);
+  assert.ok(K.pack(g).length < 100);
+});
+
 test('damaged saves are rejected', () => {
   assert.ok(K.valid(K.deal(3, K.seeded(1))));
   for (const bad of [null, {}, { stock: [] }, Object.assign(K.deal(1), { stock: [] })]) assert.ok(!K.valid(bad));

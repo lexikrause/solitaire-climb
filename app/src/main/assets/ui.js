@@ -28,12 +28,18 @@
     };
     if (K.valid(s.game)) {
       out.game = s.game; out.seed = s.seed;
-      out.history = Array.isArray(s.history) ? s.history.filter(K.valid) : [];
+      // Version 1 and 1.1 saved whole objects; later versions save packed strings.
+      const unpack = h => { try { return typeof h === 'string' ? K.unpack(h) : h; } catch (e) { return null; } };
+      out.history = Array.isArray(s.history) ? s.history.map(unpack).filter(K.valid) : [];
     } else Object.assign(out, freshGame(1), { history: [], counted: false, started: false, ms: 0 });
     return out;
   }
+  const packed = new WeakMap();
+  const pack = g => packed.get(g) || packed.set(g, K.pack(g)).get(g);
   function store() {
-    try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage full */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(Object.assign({}, save, { history: save.history.map(pack) })));
+    } catch (e) { /* storage full */ }
   }
   const sound = (name, arg) => { if (save.sound) Sound.play(name, arg); };
 

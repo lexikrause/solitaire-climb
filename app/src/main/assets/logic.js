@@ -21,6 +21,20 @@
     } catch (e) { return false; }
   }
 
+  // One character per card, so 200 undo steps stay small enough to save on every move.
+  function pack(g) {
+    const piles = [g.stock, g.waste, ...g.found, ...g.tableau];
+    return [g.draw, g.moves, ...piles.map(p => p.map(c => String.fromCharCode(65 + c.s * 13 + c.r - 1 + (c.up ? 52 : 0))).join(''))].join(' ');
+  }
+  function unpack(text) {
+    const [draw, moves, ...p] = text.split(' ');
+    const [stock, waste, ...rest] = p.map(s => [...s].map(ch => {
+      const n = ch.charCodeAt(0) - 65;
+      return { s: (n % 52) / 13 | 0, r: n % 13 + 1, up: n >= 52 };
+    }));
+    return { stock, waste, found: rest.slice(0, 4), tableau: rest.slice(4), draw: +draw, moves: +moves };
+  }
+
   function deal(draw = 1, rand = Math.random) {
     const deck = [];
     for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) deck.push({ s, r, up: false });
@@ -108,6 +122,6 @@
   const unlockedCount = wins => Math.min(SURFACE_COUNT, 1 + Math.floor(wins / WINS_PER_SURFACE));
 
   const api = { deal, canMove, move, drawStock, bestMove, isWon, canAutoFinish, autoStep, unlockedCount,
-    pile, RED, seeded, valid, WINS_PER_SURFACE, SURFACE_COUNT };
+    pile, RED, seeded, valid, pack, unpack, WINS_PER_SURFACE, SURFACE_COUNT };
   if (typeof module !== 'undefined') module.exports = api; else root.Klondike = api;
 })(this);
