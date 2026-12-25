@@ -32,7 +32,7 @@ sleep 8
 shot start
 
 total=0
-for seed in 1 2 3; do
+for seed in "${@:-1}"; do
   adb shell am start -n $PKG/.MainActivity >/dev/null
   adb shell monkey -p $PKG -s $seed --throttle 100 --ignore-crashes --ignore-timeouts --pct-touch 60 --pct-motion 30 --pct-appswitch 10 --pct-syskeys 0 --pct-anyevent 0 -v 4000 > monkey-$seed.log 2>&1
   status=$?

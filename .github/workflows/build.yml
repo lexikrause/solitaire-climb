@@ -32,6 +32,10 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false # a fresh emulator for each Monkey seed
+      matrix:
+        seed: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -53,11 +57,11 @@ jobs:
           target: default # no Google services to crash under the app
           arch: x86_64
           profile: pixel_6
-          script: ./tools/device-test.sh
+          script: ./tools/device-test.sh ${{ matrix.seed }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: device-test-results
+          name: device-test-results-${{ matrix.seed }}
           path: |
             *.png
             *.log
