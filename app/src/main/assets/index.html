@@ -8,18 +8,28 @@
 </head>
 <body>
 <canvas id="surface"></canvas>
-<header><div id="place"></div><div id="progress"></div></header>
+<div id="fx"></div>
+<header>
+  <div><div id="place"></div><div id="stats"></div></div>
+  <div id="progress"><span></span><div class="bar"><i></i></div></div>
+</header>
 <main id="table"></main>
+<div id="toast" hidden></div>
+<button id="finish" hidden>Finish &#10003;</button>
 <nav>
   <button id="new">New deal</button>
   <button id="undo">Undo</button>
-  <button id="mode">Draw 1</button>
+  <button id="hint">Hint</button>
   <button id="climb">Climb</button>
-  <button id="finish" hidden>Finish</button>
+  <button id="menu">Menu</button>
 </nav>
+<canvas id="party" hidden></canvas>
 <div id="modal" hidden><div class="box"><h2></h2><p></p><div class="list"></div><button class="close">Close</button></div></div>
 <script src="logic.js"></script>
+<script src="solver.js"></script>
+<script src="deals.js"></script>
 <script src="surfaces.js"></script>
+<script src="sound.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

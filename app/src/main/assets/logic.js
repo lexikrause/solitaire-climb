@@ -3,6 +3,24 @@
   const RED = s => s === 1 || s === 2;          // 0 spades, 1 hearts, 2 diamonds, 3 clubs
   const WINS_PER_SURFACE = 3, SURFACE_COUNT = 5;
 
+  // Small seeded generator, so a seed always means the same deal.
+  const seeded = a => () => {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+
+  // True if a loaded game is whole. A damaged save must never crash the app.
+  function valid(g) {
+    try {
+      const all = [...g.stock, ...g.waste, ...g.found.flat(), ...g.tableau.flat()];
+      return g.found.length === 4 && g.tableau.length === 7 && (g.draw === 1 || g.draw === 3) &&
+        all.length === 52 && all.every(c => [0, 1, 2, 3].includes(c.s) && c.r >= 1 && c.r <= 13 && typeof c.up === 'boolean') &&
+        new Set(all.map(c => c.s * 13 + c.r)).size === 52;
+    } catch (e) { return false; }
+  }
+
   function deal(draw = 1, rand = Math.random) {
     const deck = [];
     for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) deck.push({ s, r, up: false });
@@ -90,6 +108,6 @@
   const unlockedCount = wins => Math.min(SURFACE_COUNT, 1 + Math.floor(wins / WINS_PER_SURFACE));
 
   const api = { deal, canMove, move, drawStock, bestMove, isWon, canAutoFinish, autoStep, unlockedCount,
-    pile, RED, WINS_PER_SURFACE, SURFACE_COUNT };
+    pile, RED, seeded, valid, WINS_PER_SURFACE, SURFACE_COUNT };
   if (typeof module !== 'undefined') module.exports = api; else root.Klondike = api;
 })(this);

@@ -58,3 +58,38 @@ test('auto finish wins from an all face-up table', () => {
 test('three wins open each table, up to five', () => {
   assert.deepEqual([0, 2, 3, 6, 12, 99].map(K.unlockedCount), [1, 1, 2, 3, 5, 5]);
 });
+
+test('damaged saves are rejected', () => {
+  assert.ok(K.valid(K.deal(3, K.seeded(1))));
+  for (const bad of [null, {}, { stock: [] }, Object.assign(K.deal(1), { stock: [] })]) assert.ok(!K.valid(bad));
+});
+
+test('following only the hints wins the deal', () => {
+  const DEALS = require('../app/src/main/assets/deals.js');
+  const { hinter } = require('../app/src/main/assets/solver.js');
+  for (const draw of [1, 3]) for (const seed of DEALS[draw].slice(0, 5)) {
+    const hint = hinter(K);
+    let g = K.deal(draw, K.seeded(seed));
+    for (let steps = 0; !K.isWon(g); steps++) {
+      assert.ok(steps < 1000, 'hints went in circles');
+      const m = hint(g).move;
+      g = m.taps ? K.drawStock(g) : K.move(g, m.from, m.index, m.to);
+      assert.ok(g);
+    }
+  }
+});
+
+test('the listed deals really are winnable, replayed through the game rules', () => {
+  const DEALS = require('../app/src/main/assets/deals.js');
+  const { solve } = require('../app/src/main/assets/solver.js');
+  for (const draw of [1, 3]) for (const seed of DEALS[draw].filter((_, i) => i % 40 === 0)) {
+    let g = K.deal(draw, K.seeded(seed));
+    for (const m of solve(g, 30000).moves) {
+      for (let t = 0; t < (m.taps || 0); t++) g = K.drawStock(g);
+      const index = m.from.t === 'tab' ? m.index : K.pile(g, m.from).length - 1;
+      g = K.move(g, m.from, index, m.to);
+      assert.ok(g, `illegal solver move in draw ${draw} deal ${seed}`);
+    }
+    assert.ok(K.isWon(g));
+  }
+});

@@ -39,6 +39,25 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.goBack && window.goBack()", handled -> {
+            if (!"true".equals(handled)) finish();
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        web.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+    }
+
+    @Override
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();

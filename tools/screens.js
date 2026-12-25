@@ -47,6 +47,8 @@ const assert = require('assert');
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 8 });
   await page.mouse.up();
+  await page.screenshot({ path: `${out}/party.png` });
+  await page.locator('#party').click(); // skip the celebration
   const after = await saved();
   assert.equal(after.wins, 3, 'dragging the last card wins');
   assert.equal(after.surface, 1, 'third win opens the second table');
