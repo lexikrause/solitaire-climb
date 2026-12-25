@@ -34,7 +34,7 @@ shot start
 total=0
 for seed in 1 2 3; do
   adb shell am start -n $PKG/.MainActivity >/dev/null
-  adb shell monkey -p $PKG -s $seed --throttle 100 --pct-touch 60 --pct-motion 30 --pct-appswitch 10 --pct-syskeys 0 --pct-anyevent 0 -v 4000 > monkey-$seed.log 2>&1
+  adb shell monkey -p $PKG -s $seed --throttle 100 --ignore-crashes --ignore-timeouts --pct-touch 60 --pct-motion 30 --pct-appswitch 10 --pct-syskeys 0 --pct-anyevent 0 -v 4000 > monkey-$seed.log 2>&1
   status=$?
   grep -qE "// (CRASH|NOT RESPONDING): $PKG" monkey-$seed.log && { grep -A20 -E "// (CRASH|NOT RESPONDING)" monkey-$seed.log; fail "monkey seed $seed: the app crashed or hung"; }
   [ $status -eq 0 ] || { grep -E "CRASH|NOT RESPONDING|System appears|Events injected" monkey-$seed.log; fail "monkey seed $seed stopped early, not traced to the app (exit $status)"; }

@@ -43,7 +43,7 @@ button:disabled { opacity: .45; }
 body[data-t="0"] #fx i { width: 4px; height: 4px; background: #ffd9a0; animation: rise 7s linear infinite; opacity: 0; }
 body[data-t="1"] #fx i { width: 6px; height: 6px; background: #c9a0ff; box-shadow: 0 0 10px 3px #8a4dff; animation: rise 6s ease-in infinite; opacity: 0; }
 body[data-t="2"] #fx i { width: 7px; height: 7px; background: #fff6c0; box-shadow: 0 0 9px 3px #ffd35c; animation: twinkle 2.6s infinite; opacity: 0; }
-body[data-t="3"] #fx i { width: 90px; height: 28px; background: rgba(255,255,255,.55); filter: blur(8px); animation: drift 30s linear infinite; }
+body[data-t="3"] #fx i { width: 90px; height: 28px; background: radial-gradient(closest-side, rgba(255,255,255,.7), rgba(255,255,255,0)); animation: drift 30s linear infinite; }
 body[data-t="4"] #fx i { width: 3px; height: 3px; background: #fff; box-shadow: 0 0 6px 2px #9fc4ff; animation: twinkle 3.4s infinite; opacity: 0; }
 @keyframes rise { 20% { opacity: .8; } to { transform: translateY(-180px); opacity: 0; } }
 @keyframes twinkle { 50% { opacity: 1; } }
