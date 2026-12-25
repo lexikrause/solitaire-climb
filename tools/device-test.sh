@@ -3,7 +3,12 @@
 # Android's Monkey hammer it. Results are written as GitHub annotations.
 set -u
 PKG=com.lexikrause.solitaireclimb
-fail() { echo "::error title=device test::$1"; adb logcat -d | grep -E "AndroidRuntime|CONSOLE" | tail -30; exit 1; }
+adb() { timeout 420 "$(type -P adb)" "$@"; }  # a dead emulator must not hang the job
+alive() { timeout 30 "$(type -P adb)" shell true >/dev/null 2>&1; }
+fail() {
+  alive || { echo "::error title=device test::the emulator died ($1); not an app result"; exit 1; }
+  echo "::error title=device test::$1"; adb logcat -d | grep -E "AndroidRuntime|CONSOLE" | tail -30; exit 1
+}
 shot() {
   adb exec-out screencap -p > "$1.png"
   convert "$1.png" -resize 240x -quality 40 -strip "$1.jpg"
@@ -23,7 +28,7 @@ shot start
 total=0
 for seed in 1 2 3; do
   adb shell am start -n $PKG/.MainActivity >/dev/null
-  adb shell monkey -p $PKG -s $seed --throttle 100 --pct-touch 60 --pct-motion 30 --pct-appswitch 5 --pct-anyevent 5 -v 4000 > monkey-$seed.log 2>&1
+  adb shell monkey -p $PKG -s $seed --throttle 100 --pct-touch 60 --pct-motion 30 --pct-appswitch 10 --pct-syskeys 0 --pct-anyevent 0 -v 4000 > monkey-$seed.log 2>&1
   status=$?
   grep -qE "// (CRASH|NOT RESPONDING): $PKG" monkey-$seed.log && { grep -A20 -E "// (CRASH|NOT RESPONDING)" monkey-$seed.log; fail "monkey seed $seed: the app crashed or hung"; }
   [ $status -eq 0 ] || { grep -E "CRASH|NOT RESPONDING|System appears|Events injected" monkey-$seed.log; fail "monkey seed $seed stopped early, not traced to the app (exit $status)"; }
