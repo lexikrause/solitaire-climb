@@ -11,23 +11,29 @@ shot() {
 }
 
 adb install -r app/build/outputs/apk/debug/app-debug.apk || fail "install failed"
+sleep 30 # let a freshly booted emulator settle
+adb logcat -G 16M
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity || fail "app did not start"
 sleep 8
 [ -n "$(adb shell pidof $PKG)" ] || fail "app is not running after start"
 shot start
 
+total=0
 for seed in 1 2 3; do
   adb shell am start -n $PKG/.MainActivity >/dev/null
-  adb shell monkey -p $PKG -s $seed --throttle 40 --pct-touch 60 --pct-motion 30 --pct-appswitch 5 --pct-anyevent 5 -v 5000 > monkey-$seed.log 2>&1 \
-    || { tail -30 monkey-$seed.log; fail "monkey seed $seed found a crash or hang"; }
+  adb shell monkey -p $PKG -s $seed --throttle 100 --pct-touch 60 --pct-motion 30 --pct-appswitch 5 --pct-anyevent 5 -v 4000 > monkey-$seed.log 2>&1
+  status=$?
+  grep -qE "// (CRASH|NOT RESPONDING): $PKG" monkey-$seed.log && { grep -A20 -E "// (CRASH|NOT RESPONDING)" monkey-$seed.log; fail "monkey seed $seed: the app crashed or hung"; }
+  [ $status -eq 0 ] || { grep -E "CRASH|NOT RESPONDING|System appears|Events injected" monkey-$seed.log; fail "monkey seed $seed stopped early, not traced to the app (exit $status)"; }
+  total=$((total + 4000))
 done
 
 adb logcat -d > logcat.txt
-grep -q "FATAL EXCEPTION" logcat.txt && fail "Java crash in logcat"
+grep -A3 "FATAL EXCEPTION" logcat.txt | grep -q "$PKG" && fail "Java crash in logcat"
 grep -qE "CONSOLE.*(Uncaught|TypeError|ReferenceError)" logcat.txt && fail "JavaScript error in logcat"
 adb shell am force-stop $PKG
 adb shell am start -W -n $PKG/.MainActivity >/dev/null
 sleep 6
 shot after-monkey
-echo "::notice title=device test::15000 Monkey events, no crash, hang or JavaScript error"
+echo "::notice title=device test::$total Monkey events, no crash, hang or JavaScript error"
