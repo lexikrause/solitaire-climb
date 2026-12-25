@@ -34,6 +34,7 @@ sleep 8
 [ -n "$(adb shell pidof $PKG)" ] || fail "app is not running after start"
 shot start
 
+system=$(adb shell pidof system_server)
 total=0
 for seed in "${@:-1}"; do
   adb shell am start -n $PKG/.MainActivity >/dev/null
@@ -51,4 +52,6 @@ adb shell am force-stop $PKG
 adb shell am start -W -n $PKG/.MainActivity >/dev/null
 sleep 6
 shot after-monkey
+[ "$(adb shell pidof system_server)" = "$system" ] || fail "Android restarted during the run, so the run proves nothing"
+adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$PKG" || fail "the game is not on screen after Monkey"
 echo "::notice title=device test::$total Monkey events, no crash, hang or JavaScript error"
