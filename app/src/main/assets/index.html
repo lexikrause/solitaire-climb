@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Solitaire Climb</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="surface"></canvas>
+<header><div id="place"></div><div id="progress"></div></header>
+<main id="table"></main>
+<nav>
+  <button id="new">New deal</button>
+  <button id="undo">Undo</button>
+  <button id="mode">Draw 1</button>
+  <button id="climb">Climb</button>
+  <button id="finish" hidden>Finish</button>
+</nav>
+<div id="modal" hidden><div class="box"><h2></h2><p></p><div class="list"></div><button class="close">Close</button></div></div>
+<script src="logic.js"></script>
+<script src="surfaces.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
