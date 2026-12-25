@@ -7,7 +7,13 @@ adb() { timeout 420 "$(type -P adb)" "$@"; }  # a dead emulator must not hang th
 alive() { timeout 30 "$(type -P adb)" shell true >/dev/null 2>&1; }
 fail() {
   alive || { echo "::error title=device test::the emulator died ($1); not an app result"; exit 1; }
-  echo "::error title=device test::$1"; adb logcat -d | grep -E "AndroidRuntime|CONSOLE" | tail -30; exit 1
+  echo "::error title=device test::$1"
+  # Android's own record of why the app's process ended.
+  why=$(adb shell dumpsys activity exit-info $PKG | grep -E "reason=|description=|status=" | head -6 | tr '\n\r' '  ')
+  log=$(adb logcat -d | grep -E "$PKG|FATAL|AndroidRuntime: (java|	at)|CONSOLE|lowmemorykiller|DEBUG +:" | grep -v "uid 2000" | tail -25 | cut -c20-220)
+  echo "::error title=exit-info::${why:-none}"
+  echo "::error title=logcat::$(printf '%s' "$log" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+  exit 1
 }
 shot() {
   adb exec-out screencap -p > "$1.png"
