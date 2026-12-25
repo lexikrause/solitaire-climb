@@ -122,7 +122,11 @@
     $('#finish').hidden = finishing !== null || !K.canAutoFinish(save.game);
   }
 
+  // Android can report a window of zero size for a moment, when switching apps.
+  const tooSmall = () => innerWidth < 100 || innerHeight < 100;
+
   function paint() {
+    if (tooSmall()) return;
     const key = `${save.surface} ${innerWidth} ${innerHeight}`;
     if (key === painted) return;
     painted = key;
@@ -390,7 +394,7 @@
     save.ms += 1000; store(); hud();
   }, 1000);
 
-  addEventListener('resize', () => { interrupt(); layout(); paint(); render(); });
+  addEventListener('resize', () => { if (tooSmall()) return; interrupt(); layout(); paint(); render(); });
   save = load(); store();
   layout(); paint(); render(); checkWin();
 })();

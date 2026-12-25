@@ -21,7 +21,7 @@ function check() {
   }
   for (const f of g.found) if (f.some((c, i) => c.r !== i + 1 || c.s !== f[0].s)) return 'illegal foundation';
   if (document.querySelectorAll('.card').length !== 52) return 'wrong number of card elements';
-  if (!document.querySelector('.card.drag') && !window.__held) for (const el of document.querySelectorAll('.card')) {
+  if (innerWidth >= 200 && innerHeight >= 300 && !document.querySelector('.card.drag') && !window.__held) for (const el of document.querySelectorAll('.card')) {
     const p = el.pos.from, pile = p.t === 'waste' ? g.waste : p.t === 'found' ? g.found[p.i] : p.t === 'tab' ? g.tableau[p.i] : g.stock;
     const c = pile[el.pos.index];
     if (!c || el.classList.contains('down') === c.up) return 'screen does not match the save';
@@ -77,7 +77,7 @@ function check() {
           await page.mouse.up(); await page.evaluate(() => window.__held = false);
         } else if (roll < 94) {
           act = 'resize';
-          const sizes = [[390, 780], [320, 560], [412, 915], [800, 1200], [600, 500]];
+          const sizes = [[390, 780], [320, 560], [412, 915], [800, 1200], [600, 500], [1, 1], [360, 40]];
           const [width, height] = sizes[rnd(sizes.length)];
           await page.setViewportSize({ width, height });
           await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.waitForTimeout(30);

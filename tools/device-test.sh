@@ -6,8 +6,9 @@ PKG=com.lexikrause.solitaireclimb
 fail() { echo "::error title=device test::$1"; adb logcat -d | grep -E "AndroidRuntime|CONSOLE" | tail -30; exit 1; }
 shot() {
   adb exec-out screencap -p > "$1.png"
-  convert "$1.png" -resize 300x -quality 45 "$1.jpg"
-  echo "::notice title=shot-$1::$(base64 -w0 "$1.jpg")"
+  convert "$1.png" -resize 240x -quality 40 -strip "$1.jpg"
+  # Annotations are cut at 4096 characters, so send the picture in numbered pieces.
+  base64 -w0 "$1.jpg" | fold -w 4000 | head -4 | awk -v n="$1" '{ printf "::notice title=shot-%s-%d::%s\n", n, NR, $0 }'
 }
 
 adb install -r app/build/outputs/apk/debug/app-debug.apk || fail "install failed"
